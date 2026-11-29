@@ -30,7 +30,7 @@ export default async function ReservarPage() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <ReservarClient
           complexName={data.complexName}
           spaces={data.slots}

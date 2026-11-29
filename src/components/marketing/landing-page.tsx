@@ -127,7 +127,7 @@ export function LandingPage() {
         )}
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section id="producto" className="marketing-hero relative isolate scroll-mt-24 bg-[#0d1713] px-5 pb-24 pt-36 text-white sm:px-8 sm:pt-44 lg:pb-32">
           <PaddleMatch />
           <div className="marketing-grid pointer-events-none absolute inset-0 opacity-40" />

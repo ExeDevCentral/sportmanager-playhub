@@ -209,6 +209,34 @@
   html {
     @apply font-sans;
   }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  main:focus {
+    outline: none;
+  }
+}
+
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  border-radius: 9999px;
+  background: #c9f36a;
+  color: #0d1713;
+  padding: 0.625rem 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition: top 160ms ease;
+}
+
+.skip-to-content:focus-visible {
+  top: 1rem;
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
 }
 
 @keyframes marketing-float {
@@ -547,12 +575,16 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   .marketing-float, .marketing-reveal, .marketing-hero::before, .marketing-hero::after, .marketing-hero .marketing-particles span,
   .marketing-btn-primary, .marketing-btn-glow, .marketing-orbit, .marketing-border-glow::before,
-  .marketing-stroke-line, .marketing-comet { animation: none !important; }
+  .marketing-stroke-line, .marketing-comet, .ball-impact-wave, .target-lock-active,
+  .animate-ping, .animate-pulse, .animate-bounce { animation: none !important; }
   .marketing-stroke-line { stroke-dashoffset: 0; }
   .marketing-comet { opacity: 0; }
-  .marketing-section-reveal, .marketing-stagger > *, .marketing-card-hover { transition: none !important; opacity: 1 !important; transform: none !important; }
+  .marketing-section-reveal, .marketing-stagger > *, .marketing-card-hover, .skip-to-content { transition: none !important; opacity: 1 !important; transform: none !important; }
   .marketing-page * { scroll-behavior: auto !important; }
 }
 
