@@ -275,7 +275,7 @@ export function LiquidPillSwitch<T extends string>({
               }
               onSelect(item.id);
             }}
-            className={`relative z-10 inline-flex shrink-0 cursor-pointer items-center gap-1 overflow-hidden rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`relative z-10 inline-flex shrink-0 cursor-pointer items-center gap-1 overflow-hidden rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors sm:px-2.5 ${
               !ready && active
                 ? "bg-primary text-primary-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -297,7 +297,7 @@ export function LiquidPillSwitch<T extends string>({
         {items.map((item) => (
           <span
             key={item.id}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-primary-foreground"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold whitespace-nowrap text-primary-foreground sm:px-2.5"
           >
             {item.label}
           </span>
