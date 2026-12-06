@@ -3,13 +3,11 @@
 /**
  * © 2025 Exequiel Echevarría — SportManager PlayHub
  * Sistema Cinético de Agua & Gotas (GSAP) para todos los Dashboards:
- *  - Efecto Gota (Stretchy Droplet Pill): borde líder 0.34s power3.out + cola viscosa (+45ms, 0.58s power3.inOut)
+ *  - Efecto Gota (Stretchy Droplet Pill): borde líder 0.32s power3.out + cola viscosa (+50ms, 0.56s power3.inOut)
  *  - Onda de Gota al Contacto (Water Drop Ripple): anillo líquido concéntrico desde el cursor
- *  - Transición por Partes en 4 Olas de Agua con demoras calibradas:
- *      Ola 1 (0.00s): Mask Reveal del título + cabecera
- *      Ola 2 (0.10s): Gotas de tarjetas KPI + Count-Up numérico (0.95s) + llenado de barras
- *      Ola 3 (0.24s): Gráficos, grilla de calendario y paneles principales
- *      Ola 4 (0.36s): Cascada secuencial en filas de tabla
+ *  - LiquidCountUp React-safe: nunca queda trabado en 0 ante cargas asíncronas
+ *  - LiquidDetailStage: transición fluida blur(5px) + cascada ordenada al cambiar de ficha/detalle
+ *  - Cascada ordenada en 4 Olas de Agua con detección de contenido asíncrono
  */
 
 import * as React from "react";
@@ -33,7 +31,7 @@ export function isReducedMotion(): boolean {
 }
 
 /**
- * Dispara una onda concéntrica tipo gota de agua en las coordenadas exactas del clic.
+ * Onda concéntrica tipo gota de agua en el punto exacto del clic.
  */
 export function spawnWaterDropRipple(
   host: HTMLElement,
@@ -44,8 +42,7 @@ export function spawnWaterDropRipple(
   const rect = host.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return;
 
-  const computedPos = window.getComputedStyle(host).position;
-  if (computedPos === "static") {
+  if (window.getComputedStyle(host).position === "static") {
     host.style.position = "relative";
   }
 
@@ -86,8 +83,77 @@ export function spawnWaterDropRipple(
 }
 
 /**
- * Indicador de gota elástica para listas verticales u horizontales (ej. Sidebar o TabsList).
- * Borde delantero: 0.34s power3.out | Borde trasero: demora 45ms + 0.58s power3.inOut (tensión superficial).
+ * Contador numérico React-safe con Count-Up GSAP (0.9s power2.out).
+ * Reacciona limpiamente a cargas asíncronas (0 -> valor real) y garantiza texto exacto al completar o cancelar.
+ */
+export function LiquidCountUp({
+  value,
+  className = "",
+  duration = 0.9,
+}: {
+  value: string;
+  className?: string;
+  duration?: number;
+}) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  const prevRef = React.useRef<{ prefix: string; suffix: string; num: number } | null>(null);
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const parsed = parseKpiText(value);
+    if (!parsed || isReducedMotion()) {
+      el.textContent = value;
+      prevRef.current = parsed
+        ? { prefix: parsed.prefix, suffix: parsed.suffix, num: parsed.target }
+        : null;
+      return;
+    }
+
+    const prev = prevRef.current;
+    const sameUnit =
+      prev !== null && prev.prefix === parsed.prefix && prev.suffix === parsed.suffix;
+    const fromVal = sameUnit ? prev.num : 0;
+    prevRef.current = { prefix: parsed.prefix, suffix: parsed.suffix, num: parsed.target };
+
+    if (parsed.target === 0 && fromVal === 0) {
+      el.textContent = value;
+      return;
+    }
+    if (sameUnit && fromVal === parsed.target) {
+      el.textContent = value;
+      return;
+    }
+
+    const state = { v: fromVal };
+    const tween = gsap.to(state, {
+      v: parsed.target,
+      duration,
+      ease: "power2.out",
+      onUpdate: () => {
+        el.textContent = formatKpiInterpolated(parsed, state.v);
+      },
+      onComplete: () => {
+        el.textContent = value;
+      },
+    });
+
+    return () => {
+      tween.kill();
+      el.textContent = value;
+    };
+  }, [value, duration]);
+
+  return (
+    <span ref={ref} data-liquid-counter="react" className={`tabular-nums ${className}`}>
+      {value}
+    </span>
+  );
+}
+
+/**
+ * Indicador de gota elástica alineado al píxel con top/left/width/height + ResizeObserver.
  */
 export function useLiquidDropletIndicator(
   activeKey: string,
@@ -120,11 +186,14 @@ export function useLiquidDropletIndicator(
     };
 
     const paint = (box: LiquidBox) => {
+      const w = Math.max(0, container.scrollWidth - box.left - box.right);
+      const h = Math.max(0, container.scrollHeight - box.top - box.bottom);
       droplet.style.opacity = "1";
+      droplet.style.margin = "0px";
       droplet.style.top = `${box.top.toFixed(2)}px`;
-      droplet.style.bottom = `${box.bottom.toFixed(2)}px`;
       droplet.style.left = `${box.left.toFixed(2)}px`;
-      droplet.style.right = `${box.right.toFixed(2)}px`;
+      droplet.style.width = `${w.toFixed(2)}px`;
+      droplet.style.height = `${h.toFixed(2)}px`;
     };
 
     const to = measure();
@@ -141,22 +210,33 @@ export function useLiquidDropletIndicator(
         ...(axis === "y"
           ? { left: to.left, right: to.right }
           : { top: to.top, bottom: to.bottom }),
-        duration: 0.34,
+        duration: 0.32,
         ease: "power3.out",
         overwrite: "auto",
         onUpdate: () => paint(st),
       });
       gsap.to(st, {
         [trail]: to[trail],
-        delay: 0.045,
-        duration: 0.58,
+        delay: 0.05,
+        duration: 0.56,
         ease: "power3.inOut",
         overwrite: "auto",
         onUpdate: () => paint(st),
       });
     }
 
+    const resync = () => {
+      const next = measure();
+      stateRef.current = { ...next };
+      paint(next);
+    };
+
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resync) : null;
+    ro?.observe(container);
+    ro?.observe(target);
+
     return () => {
+      ro?.disconnect();
       if (stateRef.current) gsap.killTweensOf(stateRef.current);
     };
   }, [activeKey, axis]);
@@ -177,12 +257,18 @@ export function LiquidPillSwitch<T extends string>({
   onSelect,
   ariaLabel,
   className = "",
+  radiusPx = 6,
+  pillBgClass = "bg-primary",
+  pillTextClass = "text-primary-foreground",
 }: {
   items: readonly { id: T; label: React.ReactNode }[];
   activeId: T;
   onSelect: (id: T) => void;
   ariaLabel?: string;
   className?: string;
+  radiusPx?: number;
+  pillBgClass?: string;
+  pillTextClass?: string;
 }) {
   const hostRef = React.useRef<HTMLDivElement>(null);
   const overlayRef = React.useRef<HTMLDivElement>(null);
@@ -199,19 +285,13 @@ export function LiquidPillSwitch<T extends string>({
     const measure = (): LiquidBox => {
       const left = targetBtn.offsetLeft;
       const top = targetBtn.offsetTop;
-      const right = Math.max(
-        0,
-        host.clientWidth - (left + targetBtn.offsetWidth),
-      );
-      const bottom = Math.max(
-        0,
-        host.clientHeight - (top + targetBtn.offsetHeight),
-      );
+      const right = Math.max(0, host.clientWidth - (left + targetBtn.offsetWidth));
+      const bottom = Math.max(0, host.clientHeight - (top + targetBtn.offsetHeight));
       return { top, right, bottom, left };
     };
 
     const paint = (b: LiquidBox) => {
-      overlay.style.clipPath = `inset(${Math.max(0, b.top).toFixed(2)}px ${Math.max(0, b.right).toFixed(2)}px ${Math.max(0, b.bottom).toFixed(2)}px ${Math.max(0, b.left).toFixed(2)}px round 6px)`;
+      overlay.style.clipPath = `inset(${Math.max(0, b.top).toFixed(2)}px ${Math.max(0, b.right).toFixed(2)}px ${Math.max(0, b.bottom).toFixed(2)}px ${Math.max(0, b.left).toFixed(2)}px round ${radiusPx}px)`;
     };
 
     const to = measure();
@@ -228,32 +308,41 @@ export function LiquidPillSwitch<T extends string>({
         [lead]: to[lead],
         top: to.top,
         bottom: to.bottom,
-        duration: 0.34,
+        duration: 0.32,
         ease: "power3.out",
         overwrite: "auto",
         onUpdate: () => paint(st),
       });
       gsap.to(st, {
         [trail]: to[trail],
-        delay: 0.045,
-        duration: 0.58,
+        delay: 0.05,
+        duration: 0.56,
         ease: "power3.inOut",
         overwrite: "auto",
         onUpdate: () => paint(st),
       });
     }
 
+    const resync = () => {
+      const next = measure();
+      stateRef.current = { ...next };
+      paint(next);
+    };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resync) : null;
+    ro?.observe(host);
+
     return () => {
+      ro?.disconnect();
       if (stateRef.current) gsap.killTweensOf(stateRef.current);
     };
-  }, [activeId, items.length, ready]);
+  }, [activeId, items.length, radiusPx, ready]);
 
   return (
     <div
       ref={hostRef}
       role="group"
       aria-label={ariaLabel}
-      className={`relative inline-flex shrink-0 items-center gap-0.5 select-none ${className}`}
+      className={`relative inline-flex shrink-0 flex-wrap items-center gap-0.5 select-none ${className}`}
     >
       {items.map((item) => {
         const active = item.id === activeId;
@@ -266,18 +355,12 @@ export function LiquidPillSwitch<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={(e) => {
-              if (e.currentTarget.parentElement) {
-                spawnWaterDropRipple(
-                  e.currentTarget,
-                  e.clientX,
-                  e.clientY,
-                );
-              }
+              spawnWaterDropRipple(e.currentTarget, e.clientX, e.clientY);
               onSelect(item.id);
             }}
             className={`relative z-10 inline-flex shrink-0 cursor-pointer items-center gap-1 overflow-hidden rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors sm:px-2.5 ${
               !ready && active
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? `${pillBgClass} ${pillTextClass} shadow-xs`
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -289,15 +372,15 @@ export function LiquidPillSwitch<T extends string>({
       <div
         ref={overlayRef}
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 z-20 flex items-center gap-0.5 bg-primary text-primary-foreground shadow-xs transition-opacity ${
+        className={`pointer-events-none absolute inset-0 z-20 flex flex-wrap items-center gap-0.5 ${pillBgClass} ${pillTextClass} shadow-xs transition-opacity ${
           ready ? "opacity-100" : "opacity-0"
         }`}
-        style={{ clipPath: "inset(0px 100% 0px 0px round 6px)" }}
+        style={{ clipPath: `inset(0px 100% 0px 0px round ${radiusPx}px)` }}
       >
         {items.map((item) => (
           <span
             key={item.id}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold whitespace-nowrap text-primary-foreground sm:px-2.5"
+            className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold whitespace-nowrap sm:px-2.5 ${pillTextClass}`}
           >
             {item.label}
           </span>
@@ -308,19 +391,137 @@ export function LiquidPillSwitch<T extends string>({
 }
 
 /**
- * Ejecuta la cascada por partes ("efecto agua") en 4 olas con demoras calibradas
- * sobre el contenedor activo de cualquiera de los 15 dashboards.
+ * Contenedor para paneles detalle (ej. Ficha 360° en Clientes):
+ * al cambiar de selección, limpia con blur suave y despliega todos los bloques internos en orden.
+ */
+export function LiquidDetailStage({
+  activeKey,
+  children,
+  className = "",
+}: {
+  activeKey: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const ref = React.useRef<HTMLDivElement>(null);
+
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || isReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline();
+      const cards = gsap.utils.toArray<HTMLElement>('[data-slot="card"]', el);
+      const stats = gsap.utils.toArray<HTMLElement>('[data-water-stat="true"]', el);
+      const meters = gsap.utils.toArray<HTMLElement>('[data-water-meter="true"]', el);
+      const rows = gsap.utils
+        .toArray<HTMLElement>('tbody [data-slot="table-row"]', el)
+        .slice(0, 12);
+
+      tl.fromTo(
+        el,
+        { opacity: 0.35, filter: "blur(5px)" },
+        {
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: 0.2,
+          ease: "power2.out",
+          clearProps: "filter",
+        },
+        0,
+      );
+
+      if (cards.length > 0) {
+        tl.fromTo(
+          cards,
+          { opacity: 0, y: 14, filter: "blur(4px)" },
+          {
+            opacity: 1,
+            y: 0,
+            filter: "blur(0px)",
+            duration: 0.44,
+            stagger: 0.08,
+            ease: "power3.out",
+            clearProps: "transform,opacity,filter",
+          },
+          0.03,
+        );
+      }
+
+      if (meters.length > 0) {
+        tl.fromTo(
+          meters,
+          { scaleX: 0, transformOrigin: "left center" },
+          {
+            scaleX: 1,
+            duration: 0.72,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+          0.12,
+        );
+      }
+
+      if (stats.length > 0) {
+        tl.fromTo(
+          stats,
+          { opacity: 0, y: 10, scale: 0.98 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.38,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          },
+          0.14,
+        );
+      }
+
+      if (rows.length > 0) {
+        tl.fromTo(
+          rows,
+          { opacity: 0, y: 7, x: -4 },
+          {
+            opacity: 1,
+            y: 0,
+            x: 0,
+            duration: 0.34,
+            stagger: 0.03,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
+          },
+          0.26,
+        );
+      }
+    }, el);
+
+    return () => ctx.revert();
+  }, [activeKey]);
+
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Ejecuta la cascada ordenada en 4 olas de agua sobre un contenedor de dashboard.
+ * Jamás sobreescribe contadores React (`data-liquid-counter="react"`) ni valores en 0 durante carga.
  */
 function runFourWaveWaterCascade(root: HTMLElement): gsap.Context | null {
   if (isReducedMotion()) return null;
 
-  return gsap.context(() => {
+  const counterTweens: gsap.core.Tween[] = [];
+
+  const ctx = gsap.context(() => {
     const tl = gsap.timeline();
 
-    // Limpia cualquier blur residual de salida
     tl.fromTo(
       root,
-      { opacity: 0.25, filter: "blur(6px)" },
+      { opacity: 0.28, filter: "blur(6px)" },
       {
         opacity: 1,
         filter: "blur(0px)",
@@ -332,13 +533,13 @@ function runFourWaveWaterCascade(root: HTMLElement): gsap.Context | null {
       0,
     );
 
-    // OLA 1 (0.00s): Cresta de Agua — Mask Reveal en título h1 + subtítulo / barra estado
+    // OLA 1 (0.00s): Mask Reveal del título h1
     const headings = gsap.utils.toArray<HTMLElement>("h1", root);
     if (headings.length > 0) {
       tl.fromTo(
         headings,
         {
-          y: 22,
+          y: 20,
           opacity: 0,
           clipPath: "inset(0% 0% 100% 0%)",
         },
@@ -346,7 +547,7 @@ function runFourWaveWaterCascade(root: HTMLElement): gsap.Context | null {
           y: 0,
           opacity: 1,
           clipPath: "inset(0% 0% -20% 0%)",
-          duration: 0.52,
+          duration: 0.5,
           ease: "power3.out",
           clearProps: "clipPath,transform,opacity",
         },
@@ -354,15 +555,21 @@ function runFourWaveWaterCascade(root: HTMLElement): gsap.Context | null {
       );
     }
 
-    // Clasificar todas las tarjetas [data-slot="card"] en Ola 2 (KPIs compactos) vs Ola 3 (Paneles profundos)
-    const allCards = gsap.utils.toArray<HTMLElement>(
-      '[data-slot="card"]',
-      root,
-    );
+    // Clasificar tarjetas en orden visual exacto de lectura: Ola 2 (KPIs compactos) vs Ola 3 (Paneles profundos)
+    const allCards = gsap.utils.toArray<HTMLElement>('[data-slot="card"]', root);
     const wave2KpiCards: HTMLElement[] = [];
     const wave3DeepCards: HTMLElement[] = [];
 
     for (const card of allCards) {
+      const explicitWave = card.dataset.waterWave;
+      if (explicitWave === "2") {
+        wave2KpiCards.push(card);
+        continue;
+      }
+      if (explicitWave === "3") {
+        wave3DeepCards.push(card);
+        continue;
+      }
       const hasHeavyChild = Boolean(
         card.querySelector(
           'table, [data-slot="table"], .recharts-responsive-container, form, textarea',
@@ -375,14 +582,14 @@ function runFourWaveWaterCascade(root: HTMLElement): gsap.Context | null {
       }
     }
 
-    // OLA 2 (+0.10s, stagger 0.055s): Gotas KPI Superiores + Count-Up + Barras de Nivel
+    // OLA 2 (+0.09s, stagger 0.055s): Gotas KPI Superiores
     if (wave2KpiCards.length > 0) {
       tl.fromTo(
         wave2KpiCards,
         {
           opacity: 0,
-          y: 16,
-          scale: 0.972,
+          y: 15,
+          scale: 0.976,
           filter: "blur(4px)",
         },
         {
@@ -390,19 +597,21 @@ function runFourWaveWaterCascade(root: HTMLElement): gsap.Context | null {
           y: 0,
           scale: 1,
           filter: "blur(0px)",
-          duration: 0.48,
+          duration: 0.46,
           stagger: 0.055,
           ease: "power3.out",
           clearProps: "transform,opacity,filter",
         },
-        0.1,
+        0.09,
       );
     }
 
-    // Count-Up sincronizado en números grandes de KPIs (.tabular-nums dentro de cards)
+    // Count-Up seguro solo para KPIs estáticos SSR (> 0) que no usan <LiquidCountUp />
     const kpiNumbers = gsap.utils
       .toArray<HTMLElement>('[data-slot="card"] .tabular-nums', root)
       .filter((el) => {
+        if (el.dataset.liquidCounter === "react") return false;
+        if (el.querySelector('[data-liquid-counter="react"]')) return false;
         if (el.closest("table, tbody, thead")) return false;
         if (el.children.length > 0) return false;
         const fs = Number.parseFloat(window.getComputedStyle(el).fontSize || "0");
@@ -411,29 +620,30 @@ function runFourWaveWaterCascade(root: HTMLElement): gsap.Context | null {
       .slice(0, 16);
 
     kpiNumbers.forEach((el, idx) => {
-      const finalRaw = el.dataset.waterFinal ?? el.textContent ?? "";
-      el.dataset.waterFinal = finalRaw;
-      const parsed = parseKpiText(finalRaw);
-      if (!parsed) return;
+      const original = el.textContent ?? "";
+      const parsed = parseKpiText(original);
+      // Nunca animar desde/hacia 0 para evitar pisar datos asíncronos pendientes
+      if (!parsed || parsed.target <= 0) return;
 
       const state = { v: 0 };
-      gsap.to(state, {
+      const tw = gsap.to(state, {
         v: parsed.target,
-        delay: 0.12 + idx * 0.035,
-        duration: 0.92,
+        delay: 0.11 + idx * 0.035,
+        duration: 0.9,
         ease: "power2.out",
         onUpdate: () => {
           el.textContent = formatKpiInterpolated(parsed, state.v);
         },
         onComplete: () => {
-          el.textContent = finalRaw;
+          el.textContent = original;
         },
       });
+      counterTweens.push(tw);
     });
 
-    // Barras de ocupación / progreso llenándose como nivel de agua
+    // Barras de ocupación / confiabilidad llenándose como nivel de agua
     const meters = gsap.utils.toArray<HTMLElement>(
-      '[role="progressbar"] > div',
+      '[role="progressbar"] > div, [data-water-meter="true"]',
       root,
     );
     if (meters.length > 0) {
@@ -442,65 +652,79 @@ function runFourWaveWaterCascade(root: HTMLElement): gsap.Context | null {
         { scaleX: 0, transformOrigin: "left center" },
         {
           scaleX: 1,
-          duration: 0.85,
+          duration: 0.82,
           stagger: 0.06,
           ease: "power3.out",
           clearProps: "transform",
         },
-        0.18,
+        0.16,
       );
     }
 
-    // OLA 3 (+0.24s, stagger 0.085s): Gráficos, Tablas y Paneles Principales
+    // OLA 3 (+0.22s, stagger 0.08s): Gráficos, Directorio y Paneles Profundos
     if (wave3DeepCards.length > 0) {
       tl.fromTo(
         wave3DeepCards,
         {
           opacity: 0,
-          y: 22,
+          y: 20,
           filter: "blur(5px)",
         },
         {
           opacity: 1,
           y: 0,
           filter: "blur(0px)",
-          duration: 0.56,
-          stagger: 0.085,
+          duration: 0.54,
+          stagger: 0.08,
           ease: "power3.out",
           clearProps: "transform,opacity,filter",
         },
-        0.24,
+        0.22,
       );
     }
 
-    // OLA 4 (+0.36s, stagger 0.032s): Ondulación Secuencial en Filas de Tabla
+    // OLA 4 (+0.34s, stagger 0.03s): Ítems de lista y filas de tabla en orden vertical
     const rows = gsap.utils
-      .toArray<HTMLElement>('tbody [data-slot="table-row"]', root)
-      .slice(0, 14);
+      .toArray<HTMLElement>(
+        '[data-water-row="true"], tbody [data-slot="table-row"]',
+        root,
+      )
+      .slice(0, 16);
     if (rows.length > 0) {
       tl.fromTo(
         rows,
-        { opacity: 0, y: 8, x: -5 },
+        { opacity: 0, y: 8, x: -4 },
         {
           opacity: 1,
           y: 0,
           x: 0,
-          duration: 0.38,
-          stagger: 0.032,
+          duration: 0.36,
+          stagger: 0.03,
           ease: "power2.out",
           clearProps: "transform,opacity",
         },
-        0.36,
+        0.34,
       );
     }
   }, root);
+
+  const origRevert = ctx.revert.bind(ctx);
+  ctx.revert = () => {
+    counterTweens.forEach((t) => {
+      t.progress(1);
+      t.kill();
+    });
+    return origRevert();
+  };
+
+  return ctx;
 }
 
 /**
  * Envuelve `<main>` del Dashboard de SportManager para orquestar:
  *  - Disolución líquida blur(7px) al navegar entre rutas `/dashboard/*`
- *  - Cascada de 4 olas con demoras ("efecto agua") en los 15 dashboards y sub-tabs
- *  - Efecto gota al hacer clic en tarjetas y controles interactivos
+ *  - Cascada ordenada de 4 olas en los 15 dashboards, sub-tabs y bloques asíncronos post-loading
+ *  - Efecto gota táctil al pulsar tarjetas y pestañas
  */
 export function DashboardWaterStage({
   children,
@@ -510,11 +734,17 @@ export function DashboardWaterStage({
   const pathname = usePathname();
   const stageRef = React.useRef<HTMLDivElement>(null);
 
-  // Disolución de salida rápida (0.15s blur) al pulsar links hacia otra ruta del dashboard
   React.useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
       if (isReducedMotion()) return;
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
         return;
       }
       const target = e.target as HTMLElement | null;
@@ -541,16 +771,16 @@ export function DashboardWaterStage({
     return () => document.removeEventListener("click", onDocClick, true);
   }, [pathname]);
 
-  // Ejecuta las 4 olas al entrar a cada ruta de dashboard y al cambiar de TabsContent
   useIsoLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
     let ctx = runFourWaveWaterCascade(stage);
+    const animatedAsyncNodes = new WeakSet<Element>();
 
-    // Si dentro de un dashboard se cambia una pestaña Radix TabsContent, anima el nuevo panel en olas
     const observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
+        // Caso A: Cambio de pestaña Radix TabsContent
         if (
           m.type === "attributes" &&
           m.attributeName === "data-state" &&
@@ -560,13 +790,28 @@ export function DashboardWaterStage({
         ) {
           ctx?.revert();
           ctx = runFourWaveWaterCascade(m.target);
-          break;
+          return;
+        }
+        // Caso B: Contenido asíncrono que aparece tras finalizar un spinner (ej. Clientes)
+        if (m.type === "childList" && m.addedNodes.length > 0) {
+          for (const node of Array.from(m.addedNodes)) {
+            if (!(node instanceof HTMLElement)) continue;
+            const asyncRoot = node.matches('[data-water-async-content="true"]')
+              ? node
+              : node.querySelector<HTMLElement>('[data-water-async-content="true"]');
+            if (asyncRoot && !animatedAsyncNodes.has(asyncRoot)) {
+              animatedAsyncNodes.add(asyncRoot);
+              runFourWaveWaterCascade(asyncRoot);
+              return;
+            }
+          }
         }
       }
     });
 
     observer.observe(stage, {
       subtree: true,
+      childList: true,
       attributes: true,
       attributeFilter: ["data-state"],
     });
@@ -577,7 +822,6 @@ export function DashboardWaterStage({
     };
   }, [pathname]);
 
-  // Onda de gota táctil al hacer clic en tarjetas KPI o botones de pestaña
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;
     if (!target) return;
@@ -585,7 +829,6 @@ export function DashboardWaterStage({
       '[data-slot="card"], [data-water-drop]',
     ) as HTMLElement | null;
     if (!interactiveCard) return;
-    // Evitar ondas molestas cuando el usuario escribe en un input o select dentro de un formulario
     if (target.closest("input, textarea, select, [role='combobox']")) return;
     spawnWaterDropRipple(interactiveCard, e.clientX, e.clientY);
   };

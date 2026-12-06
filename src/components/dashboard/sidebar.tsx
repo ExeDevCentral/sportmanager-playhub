@@ -58,11 +58,11 @@ export function SidebarContent({
       </div>
 
       <nav ref={containerRef} className="relative flex-1 overflow-y-auto px-3 py-4">
-        {/* Gota líquida elástica vertical (lead 0.34s / cola viscosa +45ms, 0.58s) */}
+        {/* Gota líquida elástica vertical alineada al píxel (top/left/width/height + ResizeObserver) */}
         <span
           ref={dropletRef}
           aria-hidden="true"
-          className="pointer-events-none absolute rounded-lg bg-primary/18 ring-1 ring-primary/35 shadow-[0_0_18px_var(--dashboard-glow,transparent)] opacity-0"
+          className="pointer-events-none absolute top-0 left-0 m-0 rounded-lg bg-primary/18 ring-1 ring-primary/35 shadow-[0_0_18px_var(--dashboard-glow,transparent)] opacity-0 will-change-[top,height]"
         />
 
         {groups.map((group) => (

@@ -32,6 +32,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
+  LiquidCountUp,
+  LiquidDetailStage,
+  LiquidPillSwitch,
+  spawnWaterDropRipple,
+} from "@/components/dashboard/water-motion";
+import {
   Table,
   TableBody,
   TableCell,
@@ -635,9 +641,12 @@ export function CustomersClient() {
           <Loader2 className="mr-2 size-4 animate-spin" /> Cargando cartera de clientes…
         </div>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[410px_minmax(0,1fr)]">
+        <div
+          data-water-async-content="true"
+          className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)] xl:grid-cols-[410px_minmax(0,1fr)]"
+        >
           {/* ── Directorio (Lista izquierda) ── */}
-          <Card className="gap-3 py-4">
+          <Card data-water-wave="3" className="gap-3 py-4">
             <CardContent className="space-y-3 px-4">
               {/* Buscador correctamente encapsulado */}
               <div className="relative">
@@ -660,33 +669,27 @@ export function CustomersClient() {
                 )}
               </div>
 
-              {/* Filtros rápidos + Orden */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                {filterPills.map((pill) => {
-                  const isActive = activeTab === pill.key;
-                  return (
-                    <button
-                      key={pill.key}
-                      type="button"
-                      onClick={() => setActiveTab(pill.key)}
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
-                        isActive
-                          ? "bg-foreground text-background"
-                          : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground"
-                      }`}
-                    >
+              {/* Filtros rápidos con Stretchy Liquid Pill GSAP */}
+              <LiquidPillSwitch
+                ariaLabel="Filtrar cartera de clientes"
+                activeId={activeTab}
+                onSelect={(tab) => setActiveTab(tab)}
+                radiusPx={999}
+                pillBgClass="bg-foreground"
+                pillTextClass="text-background"
+                className="w-full gap-1 rounded-xl bg-muted/45 p-1"
+                items={filterPills.map((pill) => ({
+                  id: pill.key,
+                  label: (
+                    <>
                       <span>{pill.label}</span>
-                      <span
-                        className={`tabular-nums text-[11px] ${
-                          isActive ? "opacity-80" : "opacity-60"
-                        }`}
-                      >
+                      <span className="tabular-nums text-[11px] opacity-75">
                         {pill.count}
                       </span>
-                    </button>
-                  );
-                })}
-              </div>
+                    </>
+                  ),
+                }))}
+              />
 
               <div className="flex items-center justify-between border-b pb-2.5 text-xs text-muted-foreground">
                 <span>
@@ -744,9 +747,13 @@ export function CustomersClient() {
                   return (
                     <button
                       key={c.customer_id}
+                      data-water-row="true"
                       type="button"
-                      onClick={() => setSelectedId(c.customer_id)}
-                      className={`group flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-all ${
+                      onClick={(e) => {
+                        spawnWaterDropRipple(e.currentTarget, e.clientX, e.clientY);
+                        setSelectedId(c.customer_id);
+                      }}
+                      className={`group relative overflow-hidden flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-all ${
                         isSelected
                           ? "bg-accent ring-1 ring-ring/60 shadow-xs"
                           : "hover:bg-muted/70"
@@ -814,9 +821,9 @@ export function CustomersClient() {
               </div>
             </Card>
           ) : (
-            <div className="space-y-4">
+            <LiquidDetailStage activeKey={selected.customer_id} className="space-y-4">
               {/* Ficha Hero */}
-              <Card>
+              <Card data-water-wave="3">
                 <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex items-start gap-3.5">
                     <div className="relative shrink-0">
@@ -937,6 +944,7 @@ export function CustomersClient() {
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                         <div
+                          data-water-meter="true"
                           className={`h-full rounded-full transition-all ${
                             attendanceRate >= 85
                               ? "bg-emerald-500"
@@ -1145,7 +1153,7 @@ export function CustomersClient() {
                   )}
                 </CardContent>
               </Card>
-            </div>
+            </LiquidDetailStage>
           )}
         </div>
       )}
@@ -1311,6 +1319,7 @@ function KpiTile({
   const interactive = Boolean(onClick);
   return (
     <Card
+      data-water-wave="2"
       onClick={onClick}
       className={`py-0 transition-all ${
         interactive ? "cursor-pointer hover:ring-foreground/25" : ""
@@ -1322,7 +1331,7 @@ function KpiTile({
           {icon}
         </div>
         <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
-          {value}
+          <LiquidCountUp value={value} />
         </p>
         {caption && (
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{caption}</p>
@@ -1347,6 +1356,7 @@ function Stat({
 }) {
   return (
     <div
+      data-water-stat="true"
       className={`rounded-lg border p-3 ${
         alert ? "border-amber-500/30 bg-amber-500/5" : "bg-muted/20"
       }`}
@@ -1360,7 +1370,7 @@ function Stat({
           compact ? "text-sm" : "text-lg"
         } ${alert ? "text-amber-700 dark:text-amber-300" : ""}`}
       >
-        {value}
+        <LiquidCountUp value={value} duration={0.75} />
       </p>
     </div>
   );
