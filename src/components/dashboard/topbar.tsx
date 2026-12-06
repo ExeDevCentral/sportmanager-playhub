@@ -38,6 +38,7 @@ import { signOut, setDemoRole } from "@/lib/auth/actions";
 import { DEMO_ROLE_LABEL, DEMO_ROLE_SHORT, type DemoRole } from "@/lib/auth/demo-account";
 import { SidebarContent } from "./sidebar";
 import { useDashboardTheme } from "./dashboard-theme";
+import { LiquidPillSwitch } from "./water-motion";
 
 export type TopbarUser = {
   name: string;
@@ -148,26 +149,31 @@ export function Topbar({
 
         <div className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-card/80 p-0.5">
           <Palette className="mx-1.5 hidden size-3.5 text-muted-foreground sm:block" aria-hidden />
-          {([
-            ["formal", "Formal"],
-            ["artistic", "Rosa gol"],
-          ] as const).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={theme === value}
-              onClick={() => setTheme(value)}
-              aria-label={`Usar tema ${label}`}
-              className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                theme === value
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
-              }`}
-            >
-              {theme === value && <Check className="size-3" />}
-              <span>{label}</span>
-            </button>
-          ))}
+          <LiquidPillSwitch
+            ariaLabel="Seleccionar tema visual del dashboard"
+            activeId={theme}
+            onSelect={(val) => setTheme(val)}
+            items={[
+              {
+                id: "formal" as const,
+                label: (
+                  <>
+                    {theme === "formal" && <Check className="size-3" />}
+                    <span>Formal</span>
+                  </>
+                ),
+              },
+              {
+                id: "artistic" as const,
+                label: (
+                  <>
+                    {theme === "artistic" && <Check className="size-3" />}
+                    <span>Rosa gol</span>
+                  </>
+                ),
+              },
+            ]}
+          />
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

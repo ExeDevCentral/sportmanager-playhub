@@ -4,6 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { NAV_GROUPS } from "./nav-config";
+import {
+  spawnWaterDropRipple,
+  useLiquidDropletIndicator,
+} from "./water-motion";
 import type { DemoRole } from "@/lib/auth/demo-account";
 
 export function SidebarContent({
@@ -28,6 +32,19 @@ export function SidebarContent({
           })).filter((g) => g.items.length > 0)
         : NAV_GROUPS;
 
+  const allItems = groups.flatMap((g) => g.items);
+  const activeHref =
+    allItems.find((item) =>
+      item.href === "/dashboard"
+        ? pathname === "/dashboard"
+        : pathname.startsWith(item.href),
+    )?.href ?? "";
+
+  const { containerRef, dropletRef, registerItem } = useLiquidDropletIndicator(
+    activeHref,
+    "y",
+  );
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center gap-2 border-b px-4">
@@ -40,33 +57,45 @@ export function SidebarContent({
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4">
+      <nav ref={containerRef} className="relative flex-1 overflow-y-auto px-3 py-4">
+        {/* Gota líquida elástica vertical (lead 0.34s / cola viscosa +45ms, 0.58s) */}
+        <span
+          ref={dropletRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute rounded-lg bg-primary/18 ring-1 ring-primary/35 shadow-[0_0_18px_var(--dashboard-glow,transparent)] opacity-0"
+        />
+
         {groups.map((group) => (
-          <div key={group.label} className="mb-5">
+          <div key={group.label} className="relative z-10 mb-5">
             <p className="mb-1.5 px-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               {group.label}
             </p>
             <ul className="grid gap-0.5">
               {group.items.map((item) => {
-                const active =
-                  item.href === "/dashboard"
-                    ? pathname === "/dashboard"
-                    : pathname.startsWith(item.href);
+                const active = item.href === activeHref;
                 const Icon = item.icon;
                 return (
                   <li key={item.href}>
                     <Link
+                      ref={registerItem(item.href)}
                       href={item.href}
-                      onClick={onNavigate}
+                      onClick={(e) => {
+                        spawnWaterDropRipple(
+                          e.currentTarget,
+                          e.clientX,
+                          e.clientY,
+                        );
+                        onNavigate?.();
+                      }}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors",
+                        "relative overflow-hidden flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors",
                         active
-                          ? "bg-primary/15 font-semibold text-emerald-900 ring-1 ring-primary/30 dark:text-primary"
-                          : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                          ? "font-semibold text-emerald-900 dark:text-primary"
+                          : "text-muted-foreground hover:bg-accent/55 hover:text-foreground",
                       )}
                     >
-                      <Icon className="size-4 shrink-0" />
-                      <span className="flex-1 truncate">{item.title}</span>
+                      <Icon className="relative z-10 size-4 shrink-0" />
+                      <span className="relative z-10 flex-1 truncate">{item.title}</span>
                     </Link>
                   </li>
                 );
