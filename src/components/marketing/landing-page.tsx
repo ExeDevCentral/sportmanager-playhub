@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { BorderBeam, DecodeText, Magnetic } from "@/components/fx";
 import {
   ArrowRight,
   BarChart3,
@@ -141,7 +142,7 @@ export function LandingPage() {
             <div className="max-w-xl">
               <div className="marketing-reveal mb-7 inline-flex items-center gap-2 rounded-full border border-[#d4af37]/35 bg-[#d4af37]/[0.08] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ead89b]">
                 <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#d4af37] opacity-50" /><span className="relative inline-flex size-2 rounded-full bg-[#d4af37]" /></span>
-                Demo en Vivo · Gestión Deportiva SaaS
+                <DecodeText text="Demo en Vivo · Gestión Deportiva SaaS" />
               </div>
               <h1 className="marketing-reveal marketing-delay-1 max-w-2xl text-[clamp(3.2rem,7vw,6.5rem)] font-semibold leading-[0.92] tracking-[-0.075em]">
                 Tu complejo, <span className="bg-gradient-to-r from-[#d4af37] via-[#c9f36a] to-[#9ed04f] bg-clip-text text-transparent">en juego.</span>
@@ -150,9 +151,11 @@ export function LandingPage() {
                 Reservas online en tiempo real, grilla con prevención de colisiones GiST, importación/exportación Excel y caja automatizada. SportManager convierte el caos operativo en un centro de control profesional.
               </p>
               <div className="marketing-reveal marketing-delay-3 mt-9 flex flex-col gap-3 sm:flex-row">
-                <Link href="/reservar" className="marketing-btn-primary marketing-btn-glow group inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 text-sm">
-                  Reservá tu turno <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                </Link>
+                <Magnetic>
+                  <Link href="/reservar" className="marketing-btn-primary marketing-btn-glow group inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-6 text-sm">
+                    Reservá tu turno <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </Magnetic>
                 <Link href="/login" className="marketing-btn-secondary group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium">
                   Explorar Dashboard <MoveUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
@@ -161,8 +164,9 @@ export function LandingPage() {
                 </a>
               </div>
 
-              {/* Showcase Banner de Evaluación */}
-              <div className="marketing-reveal marketing-delay-4 mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md">
+              {/* Showcase Banner de Evaluación (1 elemento focal con BorderBeam) */}
+              <div className="marketing-reveal marketing-delay-4 fx-hairline fx-inner-highlight relative mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md">
+                <BorderBeam color="#c9f36a" durationSec={9} />
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2.5 text-xs text-white/80">
                     <Sparkles className="size-4 text-[#c9f36a] shrink-0" />
