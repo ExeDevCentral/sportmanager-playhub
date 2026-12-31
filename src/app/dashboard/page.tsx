@@ -58,41 +58,43 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Barra de estado y accesos directos */}
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card/60 p-4 shadow-xs backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+      {/* Tablero de control del club y accesos directos deportivos */}
+      <div className="sport-club-bar flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
           <span className="relative flex size-2.5">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--dashboard-positive)] opacity-60" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-[var(--dashboard-positive)]" />
           </span>
-          <span className="font-semibold text-foreground">Operación en Vivo</span>
+          <span className="font-[var(--font-heading)] text-xs font-semibold uppercase tracking-wider text-foreground">
+            Club en Juego
+          </span>
           <span>·</span>
-          <span>4 canchas habilitadas</span>
+          <span>4 canchas activas</span>
           <span>·</span>
-          <span className="hidden md:inline">Base de datos lista</span>
+          <span className="hidden md:inline">Turnos habilitados</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard/calendario"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/15 px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-primary/25 dark:text-primary"
+            className="sport-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs"
           >
             <Calendar className="size-3.5" />
-            <span>Calendario</span>
+            <span>Grilla de Canchas</span>
           </Link>
           <Link
             href="/dashboard/importar"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+            className="sport-btn-outline inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
           >
-            <FileSpreadsheet className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Importar Excel</span>
+            <FileSpreadsheet className="size-3.5 text-[color:var(--dashboard-positive)]" />
+            <span>Cargar Planilla</span>
           </Link>
           <Link
             href="/reservar"
             target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+            className="sport-btn-outline inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
           >
-            <Volleyball className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Ver Portal Jugador</span>
+            <Volleyball className="size-3.5 text-[color:var(--dashboard-positive)]" />
+            <span>Vista Jugadores</span>
             <ArrowUpRight className="size-3 opacity-60" />
           </Link>
         </div>
@@ -131,7 +133,7 @@ export default async function DashboardPage() {
           <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className={`mb-1 text-xs font-medium ${periodVariation >= 0 ? "text-emerald-700 dark:text-primary" : "text-muted-foreground"}`}>
+                <p className={`mb-1 text-xs font-semibold ${periodVariation >= 0 ? "text-[color:var(--dashboard-positive)]" : "text-muted-foreground"}`}>
                   {periodVariation >= 0 ? "↑" : "↓"} {Math.abs(periodVariation)}% vs. primeros 15 días
                 </p>
                 <CardTitle className="text-base">Ingresos · últimos 30 días</CardTitle>
@@ -192,7 +194,8 @@ export default async function DashboardPage() {
                     <TableCell>{row.customer}</TableCell>
                     <TableCell>
                       {row.paid ? (
-                        <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[color:var(--dashboard-positive)]">
+                          <span className="size-1.5 rounded-full bg-[var(--dashboard-positive)]" />
                           Pagado
                         </span>
                       ) : (
@@ -216,15 +219,32 @@ export default async function DashboardPage() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {data.courts.map((c) => (
-              <div key={c.court} className="rounded-lg border p-4">
-                <p className="text-sm font-medium">{c.court}</p>
-                <p className="mt-1 text-lg font-semibold">{formatCurrency(c.revenue)}</p>
-                <p className="text-xs text-muted-foreground">
-                  {c.reservations} reservas · {Math.round(c.occupancy)}% ocupación
-                </p>
-              </div>
-            ))}
+            {data.courts.map((c) => {
+              const occ = Math.max(0, Math.min(100, Math.round(c.occupancy)));
+              return (
+                <div
+                  key={c.court}
+                  className="rounded-xl border border-border bg-secondary/35 p-4 transition-colors hover:border-primary/40"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold">{c.court}</p>
+                    <span className="text-xs font-semibold tabular-nums text-[color:var(--dashboard-positive)]">
+                      {occ}%
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-lg font-semibold tabular-nums">{formatCurrency(c.revenue)}</p>
+                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-primary transition-all"
+                      style={{ width: `${occ}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {c.reservations} reservas · ocupación mensual
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </CardContent>
       </Card>

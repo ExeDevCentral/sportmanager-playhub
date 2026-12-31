@@ -118,86 +118,283 @@
   --sidebar-ring: oklch(0.88 0.16 124);
 }
 
-.dashboard-shell {
-  --background: #0d1f17;
-  --foreground: #e8e6dc;
-  --card: #18221e;
-  --card-foreground: #e8e6dc;
-  --popover: #14291f;
-  --popover-foreground: #e8e6dc;
-  --primary: #8dc63f;
-  --primary-foreground: #0d1f17;
-  --secondary: #2b322e;
-  --secondary-foreground: #dedfd6;
-  --muted: #222b27;
-  --muted-foreground: #a9b4a8;
-  --accent: #303a34;
-  --accent-foreground: #e8e6dc;
-  --destructive: #c47d4e;
-  --border: #46524a;
-  --input: #3a463f;
-  --ring: #8dc63f;
-  --chart-1: #d4af37;
-  --chart-2: #8dc63f;
-  --chart-3: #6fa3a0;
-  --chart-4: #c47d4e;
-  --chart-5: #e8e6dc;
-  --dashboard-positive: #d4af37;
-  --dashboard-attention: #c47d4e;
-  --dashboard-grid: #3a4a3e;
-  --dashboard-glow: rgba(141, 198, 63, 0.14);
-  --sidebar: #0d1f17;
-  --sidebar-foreground: #e8e6dc;
-  --sidebar-primary: #8dc63f;
-  --sidebar-primary-foreground: #0d1f17;
-  --sidebar-accent: #2b322e;
-  --sidebar-accent-foreground: #e8e6dc;
-  --sidebar-border: #3a4a3e;
-  --sidebar-ring: #8dc63f;
+/* ==========================================================================
+   Dashboard Themes — Regla 60-30-10 (Pistacho / Tenis Wimbledon / Megathlon)
+   Escoped también a html[data-dashboard-theme] para Radix Portals (Dialog/Menu)
+   ========================================================================== */
+
+/* 1) PISTACHO 60-30-10 (Default)
+   60% Crema Lino (#F4F5EE) · 30% Oliva Botánico (#223529) & Salvia · 10% Pistacho (#4B7A23) + Almendra (#C06733) */
+html[data-dashboard-theme="pistacho"],
+.dashboard-shell,
+.dashboard-theme-root[data-dashboard-theme="pistacho"] .dashboard-shell {
+  --background: #f4f5ee;
+  --foreground: #18251d;
+  --card: #ffffff;
+  --card-foreground: #18251d;
+  --popover: #ffffff;
+  --popover-foreground: #18251d;
+  --primary: #4b7a23;
+  --primary-foreground: #ffffff;
+  --secondary: #e7eedf;
+  --secondary-foreground: #1f3326;
+  --muted: #eaf0e2;
+  --muted-foreground: #4a5d4f;
+  --accent: #dfe9d2;
+  --accent-foreground: #18291e;
+  --destructive: #b9382c;
+  --border: #d2dec4;
+  --input: #c6d5b6;
+  --ring: #5d8f30;
+  --chart-1: #5d8f30;
+  --chart-2: #8cc64b;
+  --chart-3: #2e5a44;
+  --chart-4: #c06733;
+  --chart-5: #c89b3c;
+  --dashboard-positive: #43701e;
+  --dashboard-attention: #c06733;
+  --dashboard-grid: #cbd8ba;
+  --dashboard-glow: rgba(126, 184, 68, 0.18);
+  --dashboard-card-shadow: 0 1px 2px rgba(24, 37, 29, 0.05), 0 8px 24px -12px rgba(34, 53, 41, 0.12);
+  --sidebar: #223529;
+  --sidebar-foreground: #eef3e7;
+  --sidebar-primary: #9ad15c;
+  --sidebar-primary-foreground: #142218;
+  --sidebar-accent: #2d4536;
+  --sidebar-accent-foreground: #f4f7ee;
+  --sidebar-border: #334d3d;
+  --sidebar-ring: #9ad15c;
 }
 
-.dashboard-theme-root[data-dashboard-theme="artistic"] .dashboard-shell {
-  --foreground: #f5f1e8;
-  --card-foreground: #f5f1e8;
-  --popover-foreground: #f5f1e8;
-  --primary: #8dc63f;
-  --primary-foreground: #0d1f17;
-  --secondary-foreground: #d7f8ef;
-  --muted-foreground: #adc4bd;
-  --accent: #24423c;
-  --accent-foreground: #f5f1e8;
-  --border: #31534b;
-  --input: #31534b;
-  --ring: #ff5c8a;
-  --chart-1: #ff5c8a;
-  --chart-2: #5eead4;
-  --chart-3: #8dc63f;
-  --chart-4: #ffd23f;
-  --chart-5: #f5f1e8;
-  --dashboard-positive: #ff5c8a;
-  --dashboard-attention: #ffd23f;
-  --dashboard-grid: #31534b;
-  --dashboard-glow: rgba(255, 92, 138, 0.16);
-  --sidebar-foreground: #f5f1e8;
-  --sidebar-primary: #8dc63f;
-  --sidebar-primary-foreground: #0d1f17;
-  --sidebar-accent: #24423c;
-  --sidebar-accent-foreground: #f5f1e8;
-  --sidebar-border: #31534b;
-  --sidebar-ring: #ff5c8a;
+/* 2) TENIS WIMBLEDON 60-30-10
+   60% Blanco Cancha (#F7F7F4) · 30% Verde Césped All England (#083D24) · 10% Púrpura Real (#5B188A) + Pelota Tenis (#C8E23B) */
+html[data-dashboard-theme="wimbledon"],
+.dashboard-theme-root[data-dashboard-theme="wimbledon"] .dashboard-shell {
+  --background: #f7f7f4;
+  --foreground: #102419;
+  --card: #ffffff;
+  --card-foreground: #102419;
+  --popover: #ffffff;
+  --popover-foreground: #102419;
+  --primary: #5b188a;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f1ec;
+  --secondary-foreground: #0a3d24;
+  --muted: #edf3ef;
+  --muted-foreground: #465e51;
+  --accent: #e1ece5;
+  --accent-foreground: #083d24;
+  --destructive: #b91c1c;
+  --border: #cbe0d3;
+  --input: #b8d3c2;
+  --ring: #5b188a;
+  --chart-1: #5b188a;
+  --chart-2: #006633;
+  --chart-3: #2e8b57;
+  --chart-4: #b8a418;
+  --chart-5: #102419;
+  --dashboard-positive: #006633;
+  --dashboard-attention: #9a8400;
+  --dashboard-grid: #c8ddd0;
+  --dashboard-glow: rgba(91, 24, 138, 0.13);
+  --dashboard-card-shadow: 0 1px 2px rgba(8, 61, 36, 0.05), 0 10px 26px -14px rgba(8, 61, 36, 0.14);
+  --sidebar: #083d24;
+  --sidebar-foreground: #f6f8f5;
+  --sidebar-primary: #f8f7f4;
+  --sidebar-primary-foreground: #083d24;
+  --sidebar-accent: #115233;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #175c3b;
+  --sidebar-ring: #a855f7;
+}
+
+/* 3) FULL SPORT MEGATHLON 60-30-10
+   60% Obsidiana Carbón (#0B0F17) · 30% Acero Grafito (#131A27) · 10% Naranja Eléctrico (#FF6219) */
+html[data-dashboard-theme="megathlon"],
+.dashboard-theme-root[data-dashboard-theme="megathlon"] .dashboard-shell {
+  color-scheme: dark;
+  --background: #0b0f17;
+  --foreground: #f1f5f9;
+  --card: #131a27;
+  --card-foreground: #f1f5f9;
+  --popover: #161f2e;
+  --popover-foreground: #f1f5f9;
+  --primary: #ff6219;
+  --primary-foreground: #0b0f17;
+  --secondary: #1b2435;
+  --secondary-foreground: #e2e8f0;
+  --muted: #182030;
+  --muted-foreground: #94a3b8;
+  --accent: #212d42;
+  --accent-foreground: #f8fafc;
+  --destructive: #ef4444;
+  --border: #26334a;
+  --input: #2c3b55;
+  --ring: #ff6219;
+  --chart-1: #ff6219;
+  --chart-2: #38bdf8;
+  --chart-3: #818cf8;
+  --chart-4: #facc15;
+  --chart-5: #e2e8f0;
+  --dashboard-positive: #ff7838;
+  --dashboard-attention: #facc15;
+  --dashboard-grid: #243248;
+  --dashboard-glow: rgba(255, 98, 25, 0.16);
+  --dashboard-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px -14px rgba(0, 0, 0, 0.55);
+  --sidebar: #0e1420;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: #ff6219;
+  --sidebar-primary-foreground: #0b0f17;
+  --sidebar-accent: #1a2436;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #233046;
+  --sidebar-ring: #ff6219;
+}
+
+.dashboard-shell {
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.dashboard-shell [data-slot="card"] {
+  box-shadow: var(--dashboard-card-shadow, none);
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 200ms ease;
+}
+
+/* Botones deportivos personalizados (cero estética genérica AI/SaaS) */
+.dashboard-shell [data-slot="button"][data-variant="default"],
+.sport-btn-primary {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  border-radius: 0.45rem;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border: 1px solid color-mix(in srgb, var(--primary) 75%, #000000);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 2px 8px -2px color-mix(in srgb, var(--primary) 42%, transparent);
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease, filter 160ms ease;
+}
+
+.dashboard-shell [data-slot="button"][data-variant="default"]:hover,
+.sport-btn-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.26),
+    0 6px 16px -4px color-mix(in srgb, var(--primary) 48%, transparent);
+}
+
+.dashboard-shell [data-slot="button"][data-variant="default"]:active,
+.sport-btn-primary:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.dashboard-shell [data-slot="button"][data-variant="outline"],
+.sport-btn-outline {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  font-weight: 500;
+  border-radius: 0.45rem;
+  background-color: var(--card);
+  color: var(--foreground);
+  border: 1.5px solid var(--border);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--foreground) 8%, transparent);
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 160ms ease, background-color 160ms ease;
+}
+
+.dashboard-shell [data-slot="button"][data-variant="outline"]:hover,
+.sport-btn-outline:hover {
+  border-color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 8%, var(--card));
+  transform: translateY(-1px);
+}
+
+.dashboard-shell [data-slot="button"][data-variant="outline"]:active,
+.sport-btn-outline:active {
+  transform: translateY(1px);
+}
+
+/* Selector táctico de temas deportivos 60-30-10 */
+.sport-theme-rail {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 0.5rem;
+  border: 1.5px solid var(--border);
+  background: color-mix(in srgb, var(--secondary) 72%, var(--card));
+}
+
+.sport-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 0.35rem;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted-foreground);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sport-theme-chip:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+
+.sport-theme-chip[data-active="true"] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-color: color-mix(in srgb, var(--primary) 72%, #000000);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+}
+
+/* Detalle Wimbledon: doble línea de cancha en el banner superior */
+.dashboard-theme-root[data-dashboard-theme="wimbledon"] .sport-club-bar {
+  border-left: 4px solid #006633;
+  box-shadow: inset 4px 0 0 #5b188a, var(--dashboard-card-shadow);
+}
+
+/* Detalle Pistacho: borde botánico de club */
+.dashboard-theme-root[data-dashboard-theme="pistacho"] .sport-club-bar {
+  border-left: 4px solid #4b7a23;
+  box-shadow: inset 4px 0 0 #c06733, var(--dashboard-card-shadow);
+}
+
+/* Detalle Megathlon: barra de potencia naranja eléctrico */
+.dashboard-theme-root[data-dashboard-theme="megathlon"] .sport-club-bar {
+  border-left: 4px solid #ff6219;
+  box-shadow: inset 4px 0 0 #38bdf8, var(--dashboard-card-shadow);
 }
 
 .dashboard-backdrop {
   background-image:
     radial-gradient(62% 38% at 88% -2%, var(--dashboard-glow), transparent 62%),
-    linear-gradient(color-mix(in srgb, var(--dashboard-grid) 42%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--dashboard-grid) 42%, transparent) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--dashboard-grid) 36%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--dashboard-grid) 36%, transparent) 1px, transparent 1px);
   background-size: auto, 46px 46px, 46px 46px;
 }
 
 .dashboard-summary-card {
-  border-color: color-mix(in srgb, var(--dashboard-positive) 32%, transparent);
-  background-color: color-mix(in srgb, var(--dashboard-positive) 5%, transparent);
+  border-color: color-mix(in srgb, var(--dashboard-positive) 28%, var(--border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dashboard-positive) 6%, var(--card)) 0%,
+    var(--card) 100%
+  );
 }
 
 @layer base {

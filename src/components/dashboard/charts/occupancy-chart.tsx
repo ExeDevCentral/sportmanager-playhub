@@ -132,7 +132,7 @@ export function OccupancyChart({ data }: { data: CourtStat[] }) {
           <strong className="font-medium text-foreground">{usedCapacity}</strong> de {totalCapacity} hs ocupadas
         </span>
         {lowest && (
-          <span className="text-amber-700 dark:text-amber-300">
+          <span className="font-medium text-[color:var(--dashboard-attention)]">
             Oportunidad: {lowest.court} ({Math.round(lowest.occupancy)}%)
           </span>
         )}

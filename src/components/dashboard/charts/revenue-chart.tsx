@@ -79,7 +79,7 @@ export function RevenueChart({ data }: { data: DayKpi[] }) {
       <ChartContainer config={chartConfig} className="h-64 w-full">
         <ComposedChart
           data={chartData}
-          margin={{ left: -8, right: 84, top: 12, bottom: 8 }}
+          margin={{ left: -8, right: 16, top: 18, bottom: 8 }}
           onMouseLeave={() => setHoveredIdx(null)}
         >
           <defs>
@@ -101,9 +101,10 @@ export function RevenueChart({ data }: { data: DayKpi[] }) {
             strokeOpacity={0.8}
             label={{
               value: `Prom. ${formatCurrency(average)}`,
-              position: "right",
-              fill: "var(--muted-foreground)",
+              position: "insideTopLeft",
+              fill: "var(--foreground)",
               fontSize: 11,
+              fontWeight: 600,
             }}
           />
           {max && (
@@ -184,7 +185,7 @@ export function RevenueChart({ data }: { data: DayKpi[] }) {
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 text-xs text-muted-foreground">
         {max && (
-          <span className="font-medium text-emerald-700 dark:text-[color:var(--chart-1)]">
+          <span className="font-semibold text-[color:var(--chart-1)]">
             Pico: {max.label} · {formatCurrency(max.revenue)}
           </span>
         )}

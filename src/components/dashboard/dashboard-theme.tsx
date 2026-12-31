@@ -1,8 +1,52 @@
 "use client";
 
-import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 
-export type DashboardTheme = "formal" | "artistic";
+export type DashboardTheme = "pistacho" | "wimbledon" | "megathlon";
+
+export type DashboardThemeOption = {
+  id: DashboardTheme;
+  label: string;
+  shortLabel: string;
+  tagline: string;
+  ratio60: { name: string; hex: string };
+  ratio30: { name: string; hex: string };
+  ratio10: { name: string; hex: string };
+  mode: "light" | "dark";
+};
+
+export const DASHBOARD_THEMES: readonly DashboardThemeOption[] = [
+  {
+    id: "pistacho",
+    label: "Pistacho 60-30-10",
+    shortLabel: "Pistacho",
+    tagline: "Crema lino, oliva botánico y pistacho con acento almendra",
+    ratio60: { name: "Crema Lino", hex: "#F4F5EE" },
+    ratio30: { name: "Oliva Profundo", hex: "#223529" },
+    ratio10: { name: "Pistacho Vivo", hex: "#5D8F30" },
+    mode: "light",
+  },
+  {
+    id: "wimbledon",
+    label: "Tenis Wimbledon",
+    shortLabel: "Wimbledon",
+    tagline: "Blanco cancha, verde césped All England y púrpura real",
+    ratio60: { name: "Blanco Cancha", hex: "#F7F7F4" },
+    ratio30: { name: "Verde Césped", hex: "#083D24" },
+    ratio10: { name: "Púrpura Real", hex: "#5B188A" },
+    mode: "light",
+  },
+  {
+    id: "megathlon",
+    label: "Full Sport Megathlon",
+    shortLabel: "Megathlon",
+    tagline: "Obsidiana carbón, grafito técnico y naranja eléctrico",
+    ratio60: { name: "Obsidiana", hex: "#0B0F17" },
+    ratio30: { name: "Acero Grafito", hex: "#131A27" },
+    ratio10: { name: "Naranja Sport", hex: "#FF6219" },
+    mode: "dark",
+  },
+] as const;
 
 type DashboardThemeContextValue = {
   theme: DashboardTheme;
@@ -13,13 +57,20 @@ const DashboardThemeContext = createContext<DashboardThemeContextValue | null>(n
 const THEME_STORAGE_KEY = "sportmanager-dashboard-theme";
 const THEME_CHANGE_EVENT = "sportmanager-dashboard-theme-change";
 
+function isDashboardTheme(value: string | null): value is DashboardTheme {
+  return value === "pistacho" || value === "wimbledon" || value === "megathlon";
+}
+
 function getStoredTheme(): DashboardTheme {
   const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-  return savedTheme === "formal" || savedTheme === "artistic" ? savedTheme : "formal";
+  if (isDashboardTheme(savedTheme)) return savedTheme;
+  // Migración suave desde temas anteriores (formal / artistic)
+  if (savedTheme === "artistic") return "megathlon";
+  return "pistacho";
 }
 
 function getServerTheme(): DashboardTheme {
-  return "formal";
+  return "pistacho";
 }
 
 function subscribeToThemeChanges(onChange: () => void) {
@@ -33,6 +84,15 @@ function subscribeToThemeChanges(onChange: () => void) {
 
 export function DashboardThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore(subscribeToThemeChanges, getStoredTheme, getServerTheme);
+
+  // Sincroniza el atributo en <html> para que los Portals de Radix (Dialog, Dropdown, Sheet) hereden el tema activo
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-dashboard-theme", theme);
+    return () => {
+      root.removeAttribute("data-dashboard-theme");
+    };
+  }, [theme]);
 
   const value = useMemo(
     () => ({

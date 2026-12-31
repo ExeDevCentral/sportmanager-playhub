@@ -22,13 +22,13 @@ import {
 const STATUS_META: Record<string, { label: string; dotClass: string; textClass: string }> = {
   active: {
     label: "Activa",
-    dotClass: "bg-emerald-500",
-    textClass: "text-emerald-600 [[data-dashboard-theme='artistic']_&]:text-emerald-400",
+    dotClass: "bg-[var(--dashboard-positive)]",
+    textClass: "text-[color:var(--dashboard-positive)]",
   },
   maintenance: {
     label: "Mantenimiento",
-    dotClass: "bg-amber-500",
-    textClass: "text-amber-600 [[data-dashboard-theme='artistic']_&]:text-amber-300",
+    dotClass: "bg-[var(--dashboard-attention)]",
+    textClass: "text-[color:var(--dashboard-attention)]",
   },
   inactive: {
     label: "Inactiva",

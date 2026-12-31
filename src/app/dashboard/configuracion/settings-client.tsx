@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Settings as SettingsIcon, Save, UserPlus, Users } from "lucide-react";
+import { Check, Settings as SettingsIcon, Save, UserPlus, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,11 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { DASHBOARD_THEMES, useDashboardTheme } from "@/components/dashboard/dashboard-theme";
 import type { CourtView } from "@/services/settings";
 import type { SettingsData } from "@/services/settings";
 import type { ComplexSettings } from "@/types/database";
 
 export function SettingsClient({ data }: { data: SettingsData }) {
+  const { theme, setTheme } = useDashboardTheme();
   const [settings, setSettings] = React.useState<ComplexSettings>(() => {
     if (typeof window === "undefined") return data.settings;
     const saved = window.localStorage.getItem("sportmanager-demo-complex-settings");
@@ -124,6 +126,76 @@ export function SettingsClient({ data }: { data: SettingsData }) {
           <p className="text-sm text-muted-foreground">Datos del complejo, reservas, pagos y visibilidad.</p>
         </div>
       </div>
+
+      {/* Apariencia del Dashboard · Temas 60-30-10 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-[var(--font-heading)] text-base uppercase tracking-wider">
+            Identidad visual del club (60-30-10)
+          </CardTitle>
+          <CardDescription>
+            Elegí la paleta del centro deportivo: 60% base dominante, 30% estructura/sidebar y 10% acento de alto impacto.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-3">
+          {DASHBOARD_THEMES.map((option) => {
+            const active = theme === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setTheme(option.id);
+                  toast.success(`Tema ${option.label} aplicado`);
+                }}
+                className={`group flex flex-col gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer ${
+                  active
+                    ? "border-primary bg-primary/5 ring-2 ring-primary/25"
+                    : "border-border bg-card hover:border-primary/40 hover:bg-accent/40"
+                }`}
+              >
+                {/* Barra proporcional 60-30-10 */}
+                <div className="flex h-7 w-full overflow-hidden rounded-lg border border-border/80 shadow-2xs">
+                  <span
+                    className="h-full basis-[60%]"
+                    style={{ backgroundColor: option.ratio60.hex }}
+                    title={`60% ${option.ratio60.name} (${option.ratio60.hex})`}
+                  />
+                  <span
+                    className="h-full basis-[30%]"
+                    style={{ backgroundColor: option.ratio30.hex }}
+                    title={`30% ${option.ratio30.name} (${option.ratio30.hex})`}
+                  />
+                  <span
+                    className="h-full basis-[10%]"
+                    style={{ backgroundColor: option.ratio10.hex }}
+                    title={`10% ${option.ratio10.name} (${option.ratio10.hex})`}
+                  />
+                </div>
+
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold leading-tight text-foreground">{option.label}</p>
+                    <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{option.tagline}</p>
+                  </div>
+                  {active && (
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                      <Check className="size-3" />
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-auto flex flex-wrap gap-1.5 text-[10px] font-medium text-muted-foreground">
+                  <span className="rounded bg-muted px-1.5 py-0.5">60% {option.ratio60.name}</span>
+                  <span className="rounded bg-muted px-1.5 py-0.5">30% {option.ratio30.name}</span>
+                  <span className="rounded bg-muted px-1.5 py-0.5">10% {option.ratio10.name}</span>
+                </div>
+              </button>
+            );
+          })}
+        </CardContent>
+      </Card>
 
       {/* Datos del complejo */}
       <Card>

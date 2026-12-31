@@ -95,7 +95,7 @@ export function KpiCards({ today }: { today: TodayKpis }) {
             key={card.label}
             className="relative overflow-hidden py-0 transition-colors hover:border-primary/40"
           >
-            <span aria-hidden="true" className={`block h-[2px] w-full ${railClass}`} />
+            <span aria-hidden="true" className={`block h-[3px] w-full ${railClass}`} />
             <CardContent className="p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-[var(--font-heading)] text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
@@ -107,7 +107,7 @@ export function KpiCards({ today }: { today: TodayKpis }) {
                     card.accent === "negative"
                       ? "size-4 shrink-0 text-destructive"
                       : card.accent === "positive"
-                        ? "size-4 shrink-0 text-emerald-600 dark:text-primary"
+                        ? "size-4 shrink-0 text-[color:var(--dashboard-positive)]"
                         : "size-4 shrink-0 text-muted-foreground"
                   }
                 />

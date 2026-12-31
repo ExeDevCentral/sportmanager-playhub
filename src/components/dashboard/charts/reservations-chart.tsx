@@ -80,7 +80,7 @@ export function ReservationsChart({ data }: { data: DayKpi[] }) {
           <strong className="font-medium text-foreground">{avg}</strong>/día
         </span>
         {peak && (
-          <span className="font-medium text-emerald-700 dark:text-[color:var(--chart-1)]">
+          <span className="font-semibold text-[color:var(--chart-1)]">
             Pico: {peak.label} ({peak.reservations})
           </span>
         )}

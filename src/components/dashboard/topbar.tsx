@@ -3,14 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Check,
   Crown,
   ExternalLink,
   Globe2,
   Home,
   LogOut,
   Menu,
-  Palette,
   UserCog,
   Volleyball,
 } from "lucide-react";
@@ -37,8 +35,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { signOut, setDemoRole } from "@/lib/auth/actions";
 import { DEMO_ROLE_LABEL, DEMO_ROLE_SHORT, type DemoRole } from "@/lib/auth/demo-account";
 import { SidebarContent } from "./sidebar";
-import { useDashboardTheme } from "./dashboard-theme";
-import { LiquidPillSwitch } from "./water-motion";
+import { DASHBOARD_THEMES, useDashboardTheme } from "./dashboard-theme";
 
 export type TopbarUser = {
   name: string;
@@ -81,7 +78,7 @@ export function Topbar({
             <Menu className="size-5" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-60 p-0">
+        <SheetContent side="left" className="w-60 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground">
           <SheetTitle className="sr-only">Navegación</SheetTitle>
           <SidebarContent role={role} onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
@@ -94,7 +91,7 @@ export function Topbar({
               title="Modo demo · datos simulados"
               className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 text-muted-foreground"
             >
-              <span className="size-1.5 rounded-full bg-amber-500" />
+              <span className="size-1.5 rounded-full bg-[var(--dashboard-attention)]" />
               <span>Demo</span>
             </span>
           )}
@@ -102,14 +99,14 @@ export function Topbar({
           {role && (
             <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 font-medium text-foreground">
               {role === "owner" ? (
-                <Crown className="size-3 text-emerald-500 [[data-dashboard-theme='artistic']_&]:text-primary" />
+                <Crown className="size-3 text-primary" />
               ) : role === "platform" ? (
-                <Globe2 className="size-3 text-violet-500" />
+                <Globe2 className="size-3 text-primary" />
               ) : (
                 <UserCog className="size-3 text-muted-foreground" />
               )}
               <span>{DEMO_ROLE_SHORT[role]}</span>
-              <span className="hidden font-normal text-muted-foreground sm:inline">
+              <span className="hidden font-normal text-muted-foreground xl:inline">
                 ·{" "}
                 {role === "owner"
                   ? "Acceso total"
@@ -122,7 +119,7 @@ export function Topbar({
         </div>
       )}
 
-      <span className="hidden whitespace-nowrap text-xs font-medium text-muted-foreground xl:inline-block">
+      <span className="hidden whitespace-nowrap text-xs font-medium text-muted-foreground 2xl:inline-block">
         {today}
       </span>
 
@@ -130,50 +127,52 @@ export function Topbar({
         <Link
           href="/reservar"
           target="_blank"
-          className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-border bg-card/80 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+          className="sport-btn-outline hidden xl:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-1.5 text-xs"
           title="Abrir portal de reservas para jugadores"
         >
-          <Volleyball className="size-3.5 text-emerald-500" />
-          <span>Portal Jugadores</span>
-          <ExternalLink className="size-3 opacity-50" />
+          <Volleyball className="size-3.5 text-[color:var(--dashboard-positive)]" />
+          <span>Canchas Online</span>
+          <ExternalLink className="size-3 opacity-55" />
         </Link>
 
         <Link
           href="/"
-          className="hidden lg:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-border bg-card/80 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          title="Volver a la página principal"
+          className="sport-btn-outline hidden 2xl:inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+          title="Volver a la página principal del club"
         >
           <Home className="size-3.5" />
-          <span>Web</span>
+          <span>Club Web</span>
         </Link>
 
-        <div className="flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-card/80 p-0.5">
-          <Palette className="mx-1.5 hidden size-3.5 text-muted-foreground sm:block" aria-hidden />
-          <LiquidPillSwitch
-            ariaLabel="Seleccionar tema visual del dashboard"
-            activeId={theme}
-            onSelect={(val) => setTheme(val)}
-            items={[
-              {
-                id: "formal" as const,
-                label: (
-                  <>
-                    {theme === "formal" && <Check className="size-3" />}
-                    <span>Formal</span>
-                  </>
-                ),
-              },
-              {
-                id: "artistic" as const,
-                label: (
-                  <>
-                    {theme === "artistic" && <Check className="size-3" />}
-                    <span>Rosa gol</span>
-                  </>
-                ),
-              },
-            ]}
-          />
+        <div
+          role="group"
+          aria-label="Seleccionar estilo deportivo 60-30-10 del dashboard"
+          className="sport-theme-rail shrink-0"
+        >
+          {DASHBOARD_THEMES.map((option) => {
+            const active = theme === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={active}
+                data-active={active}
+                title={`${option.label} — ${option.tagline}`}
+                onClick={() => setTheme(option.id)}
+                className="sport-theme-chip whitespace-nowrap"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-3 w-4.5 shrink-0 overflow-hidden rounded-[3px] border border-black/20"
+                >
+                  <span className="h-full basis-[50%]" style={{ backgroundColor: option.ratio60.hex }} />
+                  <span className="h-full basis-[30%]" style={{ backgroundColor: option.ratio30.hex }} />
+                  <span className="h-full basis-[20%]" style={{ backgroundColor: option.ratio10.hex }} />
+                </span>
+                <span>{option.shortLabel}</span>
+              </button>
+            );
+          })}
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

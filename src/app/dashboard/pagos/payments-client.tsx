@@ -561,7 +561,7 @@ export function PaymentsClient({
         {shift?.isOpen ? (
           <>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-medium text-emerald-600 [[data-dashboard-theme='artistic']_&]:text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[color:var(--dashboard-positive)]">
                 <LockOpen className="size-3.5" />
                 Caja abierta
               </span>
